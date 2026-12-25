@@ -48,7 +48,9 @@ def read_pairs(manifest):
             for path in views:
                 if not path.is_file() or owners.setdefault(path, patient) != patient:
                     raise ValueError("Invalid image path or shared across patients")
-            rows.append((patient, *views, target))
+            device = (row.get("device") or "").strip() or "unknown"
+            group = (row.get("patient_group") or "").strip() or "unknown"
+            rows.append((patient, *views, device, group, target))
     return rows
 
 
@@ -61,7 +63,7 @@ class Pairs(Dataset):
         return len(self.rows)
 
     def __getitem__(self, index):
-        _, front, side, target = self.rows[index]
+        _, front, side, _, _, target = self.rows[index]
         return image_tensor(front), image_tensor(side), torch.tensor(target)
 
 
@@ -78,13 +80,31 @@ def metrics(errors):
         "within_0.10": float((abs(e) <= .10).mean()),
         "within_0.20": float((abs(e) <= .20).mean()),
         "residual_p05_p50_p95_mm": np.quantile(e, [.05, .5, .95]).tolist(),
+        "residual_histogram": np.histogram(
+            e, [-np.inf, -.5, -.2, -.1, 0, .1, .2, .5, np.inf]
+        )[0].tolist(),
     }
 
 
 @torch.inference_mode()
-def evaluate(model, loader):
+def evaluate(model, loader, stratify=False):
     model.eval()
-    return metrics(torch.cat([model(a, b) - y for a, b, y in loader]).numpy())
+    errors = torch.cat([model(a, b) - y for a, b, y in loader]).numpy()
+    result = metrics(errors)
+    if stratify:
+        # Validation and test loaders preserve manifest order.
+        for key, index in (("by_device", 3), ("by_patient_group", 4)):
+            buckets = {}
+            for row, error in zip(loader.dataset.rows, errors, strict=True):
+                buckets.setdefault(row[index], []).append(error)
+            result[key] = {label: metrics(values) for label, values in buckets.items()}
+    return result
+
+
+def load_model(checkpoint):
+    model = PairModel()
+    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+    return model.eval()
 
 
 def run(manifest, output, epochs=10, seed=42, batch_size=8):
@@ -116,12 +136,12 @@ def run(manifest, output, epochs=10, seed=42, batch_size=8):
             best = validation["mae_mm"]
             best_epoch = epoch
             torch.save(model.state_dict(), checkpoint)
-    model.load_state_dict(torch.load(checkpoint, weights_only=True))
+    model = load_model(checkpoint)
     median = float(np.median([r[-1] for r in loaders["train"].dataset.rows]))
     report = {
         "seed": seed, "epochs": epochs, "batch_size": batch_size,
         "torch": str(torch.__version__), "best_epoch": best_epoch,
-        "validation_mae_mm": best, "test": evaluate(model, loaders["test"]),
+        "validation_mae_mm": best, "test": evaluate(model, loaders["test"], stratify=True),
         "median_baseline_test": metrics([median - r[-1] for r in loaders["test"].dataset.rows]),
     }
     (output / "metrics.json").write_text(json.dumps(report, indent=2))
