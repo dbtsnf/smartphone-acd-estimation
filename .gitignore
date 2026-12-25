@@ -1,0 +1,23 @@
+# Never stage local study inputs, checkpoints or credentials by default.
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.dcm
+*.csv
+*.pt
+*.pth
+*.onnx
+*.log
+*.apk
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+runs/
