@@ -7,6 +7,16 @@ final class Report {
     final JSONObject data = new JSONObject();
     final int status;
 
+    static Report offline(String eye) throws JSONException {
+        return new Report(eye);
+    }
+
+    private Report(String eye) throws JSONException {
+        if (!"left".equals(eye) && !"right".equals(eye)) throw new JSONException("eye");
+        data.put("eye", eye).put("status", "offline");
+        status = R.string.offline_done;
+    }
+
     Report(JSONObject source, String expectedEye) throws JSONException {
         if (!expectedEye.equals(source.getString("eye"))
                 || !("left".equals(expectedEye) || "right".equals(expectedEye)))

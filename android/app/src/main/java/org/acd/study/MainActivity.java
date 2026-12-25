@@ -92,8 +92,20 @@ public final class MainActivity extends AppCompatActivity {
         b.setAllCaps(false);
         b.setTextSize(17);
         b.setMinHeight(dp(56));
+        boolean primary = id == R.string.start || id == R.string.finish_check ||
+                id == R.string.agree || id == R.string.capture || id == R.string.pick;
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setCornerRadius(dp(14));
+        shape.setColor(primary ? TEAL : Color.WHITE);
+        shape.setStroke(dp(1), primary ? TEAL : 0xffc8dfdf);
+        b.setBackgroundTintList(null);
+        b.setBackground(shape);
+        b.setTextColor(primary ? Color.WHITE : TEAL);
+        b.setPadding(dp(14), dp(10), dp(14), dp(10));
         b.setOnClickListener(v -> action.run());
-        page.addView(b, -1, -2);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, dp(5), 0, dp(5));
+        page.addView(b, params);
         return b;
     }
 
@@ -104,18 +116,19 @@ public final class MainActivity extends AppCompatActivity {
 
     private void home() {
         clear();
-        screen(R.string.home);
+        screen(R.string.offline_title);
         atHome = true;
-        note(R.string.disclaimer);
+        label(getString(R.string.local_only), 16, TEAL);
+        note(R.string.steps);
         button(R.string.start, () -> consent(false));
-        button(R.string.upload, () -> consent(true));
+        button(R.string.gallery_local, () -> consent(true));
         button(R.string.history, this::history);
         button(R.string.language, () -> {
             String next = StudyOptions.nextLocale(getResources().getConfiguration().getLocales().get(0).getLanguage());
             prefs.edit().putString("locale", next).apply();
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(next));
         });
-        button(R.string.settings, this::settings);
+        note(R.string.disclaimer);
     }
 
     private void consent(boolean fromGallery) {
@@ -140,6 +153,15 @@ public final class MainActivity extends AppCompatActivity {
 
     private void review() {
         screen(StudyOptions.eyeLabel(eye));
+        int count = 0;
+        for (Photo p : photos) if (p != null && p.issue == null) count++;
+        boolean duplicate = count == 2 && java.util.Arrays.equals(photos[0].jpeg, photos[1].jpeg);
+        if (duplicate) count--;
+        label(getString(R.string.progress_views, count), 16, TEAL);
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(2);
+        progress.setProgress(count);
+        page.addView(progress, -1, dp(12));
         note(R.string.same_eye);
         boolean ready = true;
         for (int i = 0; i < 2; ++i) {
@@ -152,7 +174,8 @@ public final class MainActivity extends AppCompatActivity {
                 preview.setImageBitmap(photo.preview);
                 preview.setContentDescription(getString(i == 0 ? R.string.front : R.string.side));
                 page.addView(preview, -1, dp(155));
-                note(photo.issue == null ? R.string.acceptable : photo.issue);
+                note(i == 1 && duplicate ? R.string.retry_duplicate :
+                        photo.issue == null ? R.string.local_pass : photo.issue);
             }
             ready &= photo != null && photo.issue == null;
             button(photo != null ? R.string.replace : gallery ? R.string.pick : R.string.capture, () -> {
@@ -163,8 +186,26 @@ public final class MainActivity extends AppCompatActivity {
                 } catch (ActivityNotFoundException e) { note(R.string.bad_image); }
             });
         }
-        button(R.string.proceed, this::confirm).setEnabled(ready);
+        if (ready && !duplicate) {
+            button(R.string.finish_check, this::offlineResult);
+            button(R.string.online_optional, this::confirm);
+        }
         button(R.string.cancel, this::home);
+    }
+
+    private void offlineResult() {
+        try {
+            Report report = Report.offline(eye);
+            clear();
+            screen(R.string.offline_title);
+            render(report);
+            button(R.string.remember, () -> save(report));
+            button(R.string.another_eye, () -> consent(gallery));
+            button(R.string.home_button, this::home);
+            note(R.string.disclaimer);
+        } catch (JSONException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private void load(Uri uri, File file) {
@@ -281,6 +322,14 @@ public final class MainActivity extends AppCompatActivity {
         JSONObject data = report.data;
         label(getString(StudyOptions.eyeLabel(data.optString("eye"))), 20, TEAL);
         note(report.status);
+        if (report.status == R.string.offline_done) {
+            for (int view : new int[]{R.string.front, R.string.side}) {
+                label("✓  " + getString(view), 19, TEAL);
+                note(R.string.local_pass);
+            }
+            note(R.string.local_limits);
+            return;
+        }
         try {
             for (String view : new String[]{"front_quality","side_quality"}) {
                 label(getString(view.equals("front_quality") ? R.string.front : R.string.side)
@@ -324,7 +373,8 @@ public final class MainActivity extends AppCompatActivity {
         for (int i = all.length()-1; i >= 0; --i) {
             try {
                 JSONObject row = all.getJSONObject(i);
-                Report report = new Report(row, row.getString("eye"));
+                Report report = "offline".equals(row.optString("status"))
+                        ? Report.offline(row.getString("eye")) : new Report(row, row.getString("eye"));
                 label(DateFormat.getDateTimeInstance().format(new Date(row.getLong("time"))), 16, INK);
                 render(report);
             } catch (JSONException ignored) { note(R.string.bad_response); }

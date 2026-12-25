@@ -1,0 +1,13 @@
+<resources>
+    <string name="offline_title">கண் படச் சோதனை</string>
+    <string name="local_only">இணையமும் கணக்கும் தேவையில்லை</string>
+    <string name="steps">ஒரு கண்ணைத் தேர்ந்தெடுக்கவும். முன்பக்கமும் பக்கவாட்டிலும் படம் எடுத்து, ஒளியையும் தெளிவையும் இந்தக் கைபேசியிலேயே சரிபார்க்கவும்.</string>
+    <string name="gallery_local">படத்தொகுப்பிலிருந்து தேர்ந்தெடுக்கவும்</string>
+    <string name="progress_views">2 படங்களில் %1$d தயார்</string>
+    <string name="finish_check">இணையமின்றிச் சோதனையை முடிக்கவும்</string>
+    <string name="online_optional">விருப்பம்: இணையப் பதிவேற்றத்தைச் சரிபார்க்கவும்</string>
+    <string name="offline_done">சோதனை முடிந்தது · படங்கள் அனுப்பப்படவில்லை</string>
+    <string name="local_pass">ஒளி, தெளிவு, பட அளவு ஆகியவை ஏற்றவை.</string>
+    <string name="local_limits">ACD அளவிடப்படவில்லை. AI மாதிரி பயன்படுத்தப்படவில்லை. சரியான கண் அல்லது கோணத்தை இச்சோதனை உறுதிப்படுத்தாது. இரு படங்களையும் நீங்களே சரிபார்க்கவும்.</string>
+    <string name="another_eye">மற்றொரு கண்ணைச் சோதிக்கவும்</string>
+</resources>

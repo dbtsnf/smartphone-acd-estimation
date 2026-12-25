@@ -13,7 +13,8 @@ final class Photo {
     final Integer issue;
 
     private Photo(Bitmap bitmap) throws IOException {
-        issue = Quality.check(bitmap);
+        issue = Math.min(bitmap.getWidth(), bitmap.getHeight()) < 200
+                ? Integer.valueOf(R.string.retry_size) : Quality.check(bitmap);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 94, bytes)
                 || bytes.size() > 8 * 1024 * 1024) throw new IOException();

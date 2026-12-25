@@ -4,6 +4,10 @@ Research prototype only. Not intended to diagnose or exclude glaucoma. Consult a
 
 This project collects two anterior eye views for one eye at a time and checks image suitability. **No trained model is bundled.** With the stock server, a pair that passes the checks returns `model_unavailable` with null depth, confidence and version. This is the expected successful integration path, not a measurement.
 
+## Offline testing (1.1)
+
+No server or credentials required. In airplane mode start an exam or choose two locally stored photos. Consent, select one eye, and add front and side views. Check the previews yourself. Replace low-light, blurry, undersized or identical images. Tap **Finish offline check** when both views pass. The app releases the images and optionally saves only the eye, offline completion status and timestamp in History. Repeat for the other eye. These checks cannot verify anatomy, laterality or angle and never estimate ACD. Only choose the separate online upload option if an approved study server is available.
+
 ## Run locally
 
 1. Use JDK 17, Android Studio with Android SDK Platform 36, Build Tools 35.0.0 and platform tools. Review the SDK licenses in SDK Manager. Open `android/` as the Gradle project or set `ANDROID_HOME` to the SDK directory. Use an Android 8.0+ device with a rear camera.

@@ -1,0 +1,13 @@
+<resources>
+    <string name="offline_title">Eye photo check</string>
+    <string name="local_only">Offline  •  No account or internet needed</string>
+    <string name="steps">Choose one eye. Take a front photo and a side photo, then check the lighting and focus on this phone.</string>
+    <string name="gallery_local">Choose photos from gallery</string>
+    <string name="progress_views">%1$d of 2 views ready</string>
+    <string name="finish_check">Finish offline check</string>
+    <string name="online_optional">Optional: review online upload</string>
+    <string name="offline_done">Offline check complete · No photos sent</string>
+    <string name="local_pass">Lighting, sharpness and image size passed.</string>
+    <string name="local_limits">No ACD measurement or model used. These basic checks cannot confirm the eye or viewing angle. Verify both views yourself.</string>
+    <string name="another_eye">Check another eye</string>
+</resources>
