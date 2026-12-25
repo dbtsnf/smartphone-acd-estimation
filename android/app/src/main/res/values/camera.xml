@@ -1,7 +1,7 @@
 <resources>
     <string name="cam_retry">Retry</string>
     <string name="cam_front">Centre the eye from straight ahead. Keep the phone at a comfortable distance.</string>
-    <string name="cam_side">Keep looking ahead. Move the phone to the side to centre the same eye in profile.</string>
+    <string name="cam_side">Look straight ahead. Move the phone towards the ear on that side. Centre the same eye at an angle, with the pupil still visible.</string>
     <string name="cam_safety">Use soft room light. Never aim the torch directly into the eye. Stop if uncomfortable.</string>
     <string name="cam_wait">Starting camera…</string>
     <string name="cam_permission">Camera access is required. Allow it in app settings, then reopen the camera.</string>

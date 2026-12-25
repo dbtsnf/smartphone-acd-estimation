@@ -86,7 +86,7 @@ public final class CameraActivity extends AppCompatActivity {
             readyAt = 0;
             camera.getCameraControl().enableTorch(!torch.isSelected());
             if (!torch.isSelected()) torch.postDelayed(
-                    () -> camera.getCameraControl().enableTorch(false), 5000);
+                    () -> camera.getCameraControl().enableTorch(false), 2000);
         });
         controls.addView(torch);
         shutter = new Button(this);
