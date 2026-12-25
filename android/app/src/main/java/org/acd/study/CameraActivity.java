@@ -37,10 +37,20 @@ public final class CameraActivity extends AppCompatActivity {
     private long readyAt;
     private int[] previous;
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) startCamera();
-                else status.setText(R.string.cam_permission);
-            });
+            new ActivityResultContracts.RequestPermission(), granted -> handlePermission(granted, true));
+
+    private void handlePermission(boolean granted, boolean receivedResult) {
+        switch (CameraPermission.decide(granted, receivedResult)) {
+            case START -> startCamera();
+            case REQUEST -> permission.launch(Manifest.permission.CAMERA);
+            case DENIED -> {
+                status.setText(R.string.cam_permission);
+                shutter.setText(R.string.cam_retry);
+                shutter.setEnabled(true);
+                shutter.setOnClickListener(v -> recreate());
+            }
+        }
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -86,9 +96,8 @@ public final class CameraActivity extends AppCompatActivity {
         controls.addView(shutter);
         root.addView(controls);
         setContentView(root);
-        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-            startCamera();
-        else permission.launch(Manifest.permission.CAMERA);
+        handlePermission(checkSelfPermission(Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED, false);
     }
 
     private TextView label() {

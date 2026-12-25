@@ -1,4 +1,5 @@
 <resources>
+    <string name="cam_retry">Retry</string>
     <string name="cam_front">Centre the eye from straight ahead. Keep the phone at a comfortable distance.</string>
     <string name="cam_side">Keep looking ahead. Move the phone to the side to centre the same eye in profile.</string>
     <string name="cam_safety">Use soft room light. Never aim the torch directly into the eye. Stop if uncomfortable.</string>
