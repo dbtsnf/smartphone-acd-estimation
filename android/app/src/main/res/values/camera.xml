@@ -1,0 +1,17 @@
+<resources>
+    <string name="cam_front">Centre the eye from straight ahead. Keep the phone at a comfortable distance.</string>
+    <string name="cam_side">Keep looking ahead. Move the phone to the side to centre the same eye in profile.</string>
+    <string name="cam_safety">Use soft room light. Never aim the torch directly into the eye. Stop if uncomfortable.</string>
+    <string name="cam_wait">Starting camera…</string>
+    <string name="cam_permission">Camera access is required. Allow it in app settings, then reopen the camera.</string>
+    <string name="cam_light">Torch</string>
+    <string name="cam_off">Light off</string>
+    <string name="cam_take">Capture</string>
+    <string name="cam_dark">Too dark. Increase room lighting.</string>
+    <string name="cam_glare">Glare detected. Reduce light or change angle.</string>
+    <string name="cam_focus">Tap the eye on screen to focus or move back slightly.</string>
+    <string name="cam_hold">Hold still for automatic capture.</string>
+    <string name="cam_ready">Keep still — capturing automatically…</string>
+    <string name="cam_saving">Saving photo…</string>
+    <string name="cam_error">Camera or storage unavailable. Cancel and try again.</string>
+</resources>
