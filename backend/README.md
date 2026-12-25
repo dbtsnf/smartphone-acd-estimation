@@ -1,5 +1,7 @@
 # Paired eye research API
 
+Each application outcome includes an English `message` and aggregate `image_quality` (unsupported takes precedence over poor, then acceptable), alongside per-view fields.
+
 From `backend/` with Python 3.12:
 
 ```sh

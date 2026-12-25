@@ -15,6 +15,13 @@ import vision
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 FILE_LIMIT = 8 * 1024**2
 BODY_LIMIT = 2 * FILE_LIMIT + 16384
+MESSAGES = {
+    "unsupported_input": "Provide supported front and side views of one eye",
+    "poor_quality": "Retake the poor-quality view before estimating ACD",
+    "model_unavailable": "ACD estimation is not yet available",
+    "inference_failure": "ACD estimation failed",
+    "success": "Research ACD estimate available",
+}
 
 
 class MemoryParser(MultiPartParser):
@@ -77,7 +84,9 @@ def process(eye, inputs):
             side = "unsupported", "wrong_view", None
 
     def result(status, acd_mm=None, confidence=None, model_version=None):
+        quality = {"unsupported_input": "unsupported", "poor_quality": "poor"}
         return reply(dict(status=status, eye=eye, front_quality=front[0], side_quality=side[0],
+                          image_quality=quality.get(status, "acceptable"), message=MESSAGES[status],
                           front_reason=front[1], side_reason=side[1], acd_mm=acd_mm,
                           confidence=confidence, model_version=model_version,
                           disclaimer="Research only. Not for clinical use."))

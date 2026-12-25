@@ -50,7 +50,10 @@ def test_validation():
 def test_pair(monkeypatch):
     monkeypatch.setattr(vision, "detect", lambda _: [(100, 50, 200, 200)])
     assert send(a, a).json()["status"] == "unsupported_input"
-    assert send().json()["status"] == "model_unavailable"
+    body = send().json()
+    assert body["status"] == "model_unavailable"
+    assert body["image_quality"] == "acceptable"
+    assert body["message"] == "ACD estimation is not yet available"
     assert send().headers["cache-control"] == "no-store"
 
 
@@ -79,6 +82,7 @@ def test_poor(monkeypatch):
     Image.new("RGB", (300, 400)).save(out, "JPEG")
     body = send(out.getvalue()).json()
     assert body["status"] == "poor_quality"
+    assert body["image_quality"] == "poor"
     assert body["front_reason"] == "exposure"
 
 
