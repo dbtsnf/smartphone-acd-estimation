@@ -1,0 +1,11 @@
+<resources>
+    <string name="retry_format">The file could not be read. Retake the photo or choose a JPEG or PNG.</string>
+    <string name="retry_size">Too few pixels. Use the original photo instead of a thumbnail.</string>
+    <string name="retry_exposure">Uneven or extreme lighting. Retake in soft, even room light.</string>
+    <string name="retry_blur">The eye looks blurred. Focus on the eye and hold still.</string>
+    <string name="retry_one">More than one eye detected. Frame only the selected eye.</string>
+    <string name="retry_missing">No eye detected. Keep the image upright and the pupil visible.</string>
+    <string name="retry_center">The eye is near the edge. Move it to the centre of the frame.</string>
+    <string name="retry_duplicate">The views look alike. Take a separate side photo of the same eye.</string>
+    <string name="retry_angle">The views may be reversed. Check the front and side positions and try again.</string>
+</resources>

@@ -27,6 +27,10 @@ final class Report {
             qualityLabel(quality);
             if ("success".equals(state) && !"acceptable".equals(quality)) throw new JSONException(field);
             data.put(field, quality);
+            String key = field.replace("_quality", "_reason");
+            String reason = source.optString(key, "");
+            if (!"acceptable".equals(quality) && reasonLabel(reason) != 0)
+                data.put(key, reason);
         }
         String version = source.isNull("model_version") ? "" : source.optString("model_version");
         if (source.opt("model_version") instanceof String && !"null".equalsIgnoreCase(version)
@@ -45,6 +49,21 @@ final class Report {
                 data.put("confidence", confidence);
             }
         }
+    }
+
+    static int reasonLabel(String reason) {
+        return switch (reason) {
+            case "invalid_image" -> R.string.retry_format;
+            case "low_resolution" -> R.string.retry_size;
+            case "exposure" -> R.string.retry_exposure;
+            case "blur" -> R.string.retry_blur;
+            case "multiple_eyes" -> R.string.retry_one;
+            case "eye_not_found" -> R.string.retry_missing;
+            case "off_center" -> R.string.retry_center;
+            case "duplicate" -> R.string.retry_duplicate;
+            case "wrong_view" -> R.string.retry_angle;
+            default -> 0;
+        };
     }
 
     static int qualityLabel(String quality) throws JSONException {

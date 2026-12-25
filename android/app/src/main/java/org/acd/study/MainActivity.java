@@ -285,6 +285,8 @@ public final class MainActivity extends AppCompatActivity {
             for (String view : new String[]{"front_quality","side_quality"}) {
                 label(getString(view.equals("front_quality") ? R.string.front : R.string.side)
                         + ": " + getString(Report.qualityLabel(data.getString(view))), 17, INK);
+                int reason = Report.reasonLabel(data.optString(view.replace("_quality", "_reason"), ""));
+                if (reason != 0) note(reason);
             }
         } catch (JSONException impossible) { throw new IllegalStateException(); }
         if (data.has("acd_mm")) label(getString(R.string.depth, data.optDouble("acd_mm")), 23, TEAL);

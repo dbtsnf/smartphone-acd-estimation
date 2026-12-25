@@ -30,7 +30,10 @@ class Bridge {
         } else {
             Report report = new Report(new JSONObject(new String(System.in.readAllBytes(),
                 java.nio.charset.StandardCharsets.UTF_8)), "right");
-            if (report.status != R.string.poor_quality || report.data.has("acd_mm")
+            if (report.status != R.string.poor_quality
+                || !"exposure".equals(report.data.optString("front_reason"))
+                || !"exposure".equals(report.data.optString("side_reason"))
+                || report.data.has("acd_mm")
                 || report.data.has("confidence") || report.data.has("model_version"))
                 throw new AssertionError("Expected rejection without a measurement");
         }
