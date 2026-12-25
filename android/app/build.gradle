@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+android {
+    namespace 'org.acd.study'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.acd.study'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
+    for (module in ['camera-camera2', 'camera-lifecycle', 'camera-view']) {
+        implementation "androidx.camera:$module:1.5.3"
+    }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+}
